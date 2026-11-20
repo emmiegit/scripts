@@ -13,7 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 
 TORRENT_DIRECTORY = "/media/media/temporary/wikicomma"
-TORRENT_URL_REGEX = re.compile(r"/snapshots/[^\.]+\.torrent/[^\.]+\.torrent")
+TORRENT_URL_REGEX = re.compile(r"[^\.]+\.torrent")
 WIKICOMMA_URL_REGEX = re.compile(
     r"https://wikidot.dbotthepony.ru/snapshots/([^\.]+)\.torrent/?"
 )
@@ -30,7 +30,7 @@ def download_torrent_files(torrent_directory, url):
         sys.exit(1)
 
     print("Downloading torrent files")
-    for link in soup.select("td.fb-n a"):
+    for link in soup.select("pre a"):
         href = link["href"]
         if TORRENT_URL_REGEX.fullmatch(href) is None:
             # skip invalid links, like the ".." parent link
