@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
+if [[ $# -ne 1 ]]; then
+	echo "Usage: $0 <output-file>" >&2
+	exit 1
+fi
+
 firefox_profile='0s56fc3h.dev-edition-default'
 temp_file="$(mktemp /tmp/sessionstore-XXXXXX.json)"
 output="$1"
