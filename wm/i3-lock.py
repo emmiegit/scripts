@@ -46,6 +46,12 @@ def lock_file(path):
         os.remove(path)
 
 
+async def check_wait(process):
+    return_code = await process.wait()
+    if return_code != 0:
+        raise subprocess.CalledProcessError(return_code, process.args)
+
+
 class Monitor:
     def __init__(self, name, width, height, offset_x, offset_y):
         self.name = name
@@ -67,10 +73,17 @@ class Monitor:
         return hash(self.name)
 
 
-def get_monitors_dimensions():
+async def get_monitors_dimensions():
     monitors = []
-    xrandr_output = subprocess.check_output(["xrandr", "--query"], encoding="utf-8")
-    for line in xrandr_output.splitlines():
+    process = await asyncio.create_subprocess_exec(
+        "xrandr",
+        "--query",
+        stdout=subprocess.PIPE,
+    )
+    await process.communicate()
+    xrandr_output = await process.stdout.read()
+
+    for line in xrandr_output.decode("utf-8").splitlines():
         match = MONITOR_DIMENSION_REGEX.match(line)
         if match is None:
             # Not a connected monitor, skip
@@ -88,16 +101,16 @@ def get_monitors_dimensions():
 
 async def capture_and_blur(directory, index, monitor):
     screenshot_file = monitor.filename(directory, "screenshot")
-    await asyncio.create_subprocess_exec(
+    process = await asyncio.create_subprocess_exec(
         "maim",
         "-u",
         f"--geometry={monitor.size_and_position()}",
         screenshot_file,
-        check=True,
     )
+    await check_wait(process)
 
     pixel_file = monitor.filename(directory, "pixel")
-    await asyncio.create_subprocess_exec(
+    process = await asyncio.create_subprocess_exec(
         "magick",
         screenshot_file,
         "-scale",
@@ -105,11 +118,11 @@ async def capture_and_blur(directory, index, monitor):
         "-scale",
         f"{LARGE_SCALE_PERCENT}%",
         pixel_file,
-        check=True,
     )
+    await check_wait(process)
 
     output_file = monitor.filename(directory, "output")
-    await asyncio.create_subprocess_exec(
+    process = await asyncio.create_subprocess_exec(
         "magick",
         "composite",
         "-gravity",
@@ -117,8 +130,9 @@ async def capture_and_blur(directory, index, monitor):
         LOCK_IMAGE_PATH,
         pixel_file,
         output_file,
-        check=True,
     )
+    await check_wait(process)
+
     return output_file
 
 
@@ -127,12 +141,17 @@ async def merge_images(directory, monitors):
 
     # Screenshot full desktop as base image
     # This is guaranteed to have the correct dimensions we need
-    await asyncio.create_subprocess_exec("maim", "-u", full_output, check=True)
+    process = await asyncio.create_subprocess_exec(
+        "maim",
+        "-u",
+        full_output,
+    )
+    await check_wait(process)
 
     for monitor in monitors:
         # Impose the partial image on the incomplete one
         image_input = monitor.filename(directory, "output")
-        await asyncio.create_subprocess_exec(
+        process = await asyncio.create_subprocess_exec(
             "magick",
             full_output,
             image_input,
@@ -142,24 +161,29 @@ async def merge_images(directory, monitors):
             "over",
             "-composite",
             full_output,
-            check=True,
         )
+        await check_wait(process)
 
     return full_output
 
 
 async def run_i3lock(image_path):
-    await asyncio.create_subprocess_exec("i3lock", "-i", image_path, check=True)
+    process = await asyncio.create_subprocess_exec(
+        "i3lock",
+        "-i",
+        image_path,
+    )
+    await check_wait(process)
 
 
 async def turn_off_screen():
-    await asyncio.create_subprocess_exec(
+    process = await asyncio.create_subprocess_exec(
         "xset",
         "dpms",
         "force",
         "suspend",
-        check=True,
     )
+    await check_wait(process)
 
 
 def i3lock_running():
@@ -170,7 +194,7 @@ async def perform_lock():
     with lock_file(LOCK_FILE_PATH):
         with tempfile.TemporaryDirectory(prefix="lockscreen-") as directory:
             # Get monitor data
-            monitors = get_monitors_dimensions()
+            monitors = await get_monitors_dimensions()
 
             # Start blur jobs
             await asyncio.gather(
@@ -182,8 +206,11 @@ async def perform_lock():
 
             # Merge images and display i3lock
             image_path = await merge_images(directory, monitors)
-            run_i3lock(image_path)
-            turn_off_screen()
+            # TODO
+            process = await asyncio.create_subprocess_exec("imv", image_path)
+            await process.wait()
+            # run_i3lock(image_path)
+            # turn_off_screen()
 
 
 if __name__ == "__main__":
