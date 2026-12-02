@@ -137,7 +137,7 @@ def merge_images(directory, monitors):
 
     for monitor in monitors:
         # Impose the partial image on the incomplete one
-        image_input = monitor.filename(directory)
+        image_input = monitor.filename(directory, "output")
         subprocess.run(
             [
                 "magick",
