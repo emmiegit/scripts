@@ -89,7 +89,12 @@ def get_monitors_dimensions():
 def capture_and_blur(directory, index, monitor):
     screenshot_file = monitor.filename(directory, "screenshot")
     subprocess.run(
-        ["maim", "-u", f"--geometry={monitor.size_and_position()}", screenshot_file,]
+        [
+            "maim",
+            "-u",
+            f"--geometry={monitor.size_and_position()}",
+            screenshot_file,
+        ],
         check=True,
     )
 
