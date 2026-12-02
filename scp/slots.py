@@ -34,10 +34,11 @@ def count_slots(url):
     return empty_slots, total_slots
 
 def get_series_url(number):
-    if number == 1:
-        return 'https://scpwiki.com/scp-series'
-    else:
-        return f'https://scpwiki.com/scp-series-{number}'
+    match number:
+        case 1:
+            return 'https://scpwiki.com/scp-series'
+        case _:
+            return f'https://scpwiki.com/scp-series-{number}'
 
 if __name__ == '__main__':
     if len(sys.argv) > 1:
