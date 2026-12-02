@@ -125,12 +125,12 @@ def merge_images(directory, monitors):
 
     # Screenshot full desktop as base image
     # This is guaranteed to have the correct dimensions we need
-    subprocess.check_call(["maim", "-u", full_output])
+    subprocess.run(["maim", "-u", full_output], check=True)
 
     for monitor in monitors:
         # Impose the partial image on the incomplete one
         image_input = monitor.filename(directory)
-        subprocess.check_call(
+        subprocess.run(
             [
                 "magick",
                 full_output,
@@ -142,17 +142,18 @@ def merge_images(directory, monitors):
                 "-composite",
                 full_output,
             ],
+            check=True,
         )
 
     return full_output
 
 
 def run_i3lock(image_path):
-    subprocess.check_call(["i3lock", "-i", image_path])
+    subprocess.run(["i3lock", "-i", image_path], check=True)
 
 
 def turn_off_screen():
-    subprocess.check_call(["xset", "dpms", "force", "suspend"])
+    subprocess.run(["xset", "dpms", "force", "suspend"], check=True)
 
 
 def i3lock_running():
