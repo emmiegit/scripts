@@ -1,16 +1,18 @@
 #!/usr/bin/python3
 
+import argparse
 import re
-import sys
+from functools import cache
 from typing import Final
-
-from bs4 import BeautifulSoup
 from urllib.request import urlopen
 
-DEFAULT_SERIES = 10
+from bs4 import BeautifulSoup
+
+DEFAULT_SERIES: Final[list[str]] = ["10", "L"]
 SCP_SERIES_REGEX: Final[re.Pattern[str]] = re.compile(r"/scp-[0-9]{3,4}")
 
 
+@cache
 def count_slots(url: str) -> tuple[int, int]:
     with urlopen(url) as response:
         data = response.read()
@@ -55,12 +57,17 @@ def get_series_url(series: str) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        series = sys.argv[1]
-    else:
-        series = DEFAULT_SERIES
+    argparser = argparse.ArgumentParser("SCP slots")
+    argparser.add_argument(
+        "series",
+        nargs="*",
+        help="Which series to generate a report for",
+    )
+    args = argparser.parse_args()
+    series_list = args.series or DEFAULT_SERIES
 
-    url = get_series_url(series)
-    print(f"Counting slots in {url}...")
-    empty, total = count_slots(url)
-    print(f"{empty} / {total} slots empty ({empty / total * 100:.2f}%)")
+    for series in series_list:
+        url = get_series_url(series)
+        print(f"Counting slots in {url}...")
+        empty, total = count_slots(url)
+        print(f"{empty} / {total} slots empty ({empty / total * 100:.2f}%)")
