@@ -35,7 +35,17 @@ def count_slots(url: str) -> tuple[int, int]:
     return empty_slots, total_slots
 
 
-def get_series_url(number: int) -> str:
+def get_series_url(series: str) -> str:
+    if series.isdigit():
+        number = int(series)
+    else:
+        match series:
+            case "l" | "L" | "lost" | "lost-series":
+                return "https://scpwiki.com/lost-scp-series"
+            case _:
+                message = f"Unknown series: {series}"
+                raise ValueError(message)
+
     match number:
         case 1:
             return "https://scpwiki.com/scp-series"
@@ -45,7 +55,7 @@ def get_series_url(number: int) -> str:
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        series = int(sys.argv[1])
+        series = sys.argv[1]
     else:
         series = DEFAULT_SERIES
 
