@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from contextlib import contextmanager
+from multiprocessing import Pool
 
 import psutil
 
@@ -174,9 +175,12 @@ def perform_lock():
             # Get monitor data
             monitors = get_monitors_dimensions()
 
-            # Start blur jobs
-            for idx, monitor in enumerate(monitors):
-                capture_and_blur(directory, idx, monitor)
+            # Run blur jobs in parallel
+            with Pool(len(monitors)) as pool:
+                pool.starmap(
+                    capture_and_blur,
+                    [(directory, idx, monitor) for idx, monitor in enumerate(monitors)],
+                )
 
             # Merge images and display i3lock
             image_path = merge_images(directory, monitors)
