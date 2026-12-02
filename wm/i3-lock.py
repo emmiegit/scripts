@@ -36,7 +36,8 @@ assert SMALL_SCALE_PERCENT * LARGE_SCALE_PERCENT == 10000
 
 @contextmanager
 def lock_file(path):
-    file = open(path, "x")
+    # this is already a context manager, and we're using finally here
+    file = open(path, "x")  # noqa: SIM115
     try:
         yield
     finally:
