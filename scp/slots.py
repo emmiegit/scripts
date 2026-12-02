@@ -10,7 +10,7 @@ DEFAULT_SERIES = 10
 SCP_SERIES_REGEX = re.compile(r"/scp-[0-9]{3,4}")
 
 
-def count_slots(url):
+def count_slots(url: str) -> tuple[int, int]:
     with urlopen(url) as response:
         data = response.read()
 
@@ -35,7 +35,7 @@ def count_slots(url):
     return empty_slots, total_slots
 
 
-def get_series_url(number):
+def get_series_url(number: int) -> str:
     match number:
         case 1:
             return "https://scpwiki.com/scp-series"
