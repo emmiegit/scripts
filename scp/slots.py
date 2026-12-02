@@ -35,9 +35,9 @@ def count_slots(url):
 
 def get_series_url(number):
     if number == 1:
-        return 'https://scp-wiki.wikidot.com/scp-series'
+        return 'https://scpwiki.com/scp-series'
     else:
-        return f'https://scp-wiki.wikidot.com/scp-series-{number}'
+        return f'https://scpwiki.com/scp-series-{number}'
 
 if __name__ == '__main__':
     if len(sys.argv) > 1:
