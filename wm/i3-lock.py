@@ -1,11 +1,8 @@
 #!/usr/bin/python3
 
-import asyncio
 import os
 import re
-import shutil
 import subprocess
-import sys
 import tempfile
 from contextlib import contextmanager
 from multiprocessing import Pool
