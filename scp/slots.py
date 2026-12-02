@@ -70,4 +70,4 @@ if __name__ == "__main__":
         url = get_series_url(series)
         print(f"Counting slots in {url}...")
         empty, total = count_slots(url)
-        print(f"{empty} / {total} slots empty ({empty / total * 100:.2f}%)")
+        print(f"  {empty} / {total} slots empty ({empty / total * 100:.2f}%)")
