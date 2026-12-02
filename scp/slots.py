@@ -9,7 +9,7 @@ from urllib.request import urlopen
 from bs4 import BeautifulSoup
 
 DEFAULT_SERIES: Final[list[str]] = ["10", "L"]
-SCP_SERIES_REGEX: Final[re.Pattern[str]] = re.compile(r"/scp-[0-9]{3,4}")
+SCP_SERIES_REGEX: Final[re.Pattern[str]] = re.compile(r"/scp-l?[0-9]{3,4}")
 
 
 @cache
