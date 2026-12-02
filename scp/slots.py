@@ -2,12 +2,13 @@
 
 import re
 import sys
+from typing import Final
 
 from bs4 import BeautifulSoup
 from urllib.request import urlopen
 
 DEFAULT_SERIES = 10
-SCP_SERIES_REGEX = re.compile(r"/scp-[0-9]{3,4}")
+SCP_SERIES_REGEX: Final[re.Pattern[str]] = re.compile(r"/scp-[0-9]{3,4}")
 
 
 def count_slots(url: str) -> tuple[int, int]:
