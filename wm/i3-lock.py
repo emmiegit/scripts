@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 
+import asyncio
 import os
 import re
 import shutil
@@ -59,8 +60,8 @@ class Monitor:
     def position(self):
         return f"+{self.offset_x}+{self.offset_y}"
 
-    def filename(self, directory):
-        return os.path.join(directory, f"{self.name}.png")
+    def filename(self, directory, suffix):
+        return os.path.join(directory, f"{self.name}-{suffix}.png")
 
     def __hash__(self):
         return hash(self.name)
@@ -85,39 +86,41 @@ def get_monitors_dimensions():
     return monitors
 
 
-def capture_and_blur(directory, monitor):
-    image_output = monitor.filename(directory)
-    proc_screenshot = subprocess.Popen(
-        ["maim", "-u", f"--geometry={monitor.size_and_position()}", "/dev/stdout"],
-        stdout=subprocess.PIPE,
+def capture_and_blur(directory, index, monitor):
+    screenshot_file = monitor.filename(directory, "screenshot")
+    subprocess.run(
+        ["maim", "-u", f"--geometry={monitor.size_and_position()}", screenshot_file,]
+        check=True,
     )
-    proc_convert = subprocess.Popen(
+
+    pixel_file = monitor.filename(directory, "pixel")
+    subprocess.run(
         [
             "magick",
-            "/dev/stdin",
+            screenshot_file,
             "-scale",
             f"{SMALL_SCALE_PERCENT}%",
             "-scale",
             f"{LARGE_SCALE_PERCENT}%",
-            "/dev/stdout",
+            pixel_file,
         ],
-        stdin=proc_screenshot.stdout,
-        stdout=subprocess.PIPE,
+        check=True,
     )
-    proc_composite = subprocess.Popen(
+
+    output_file = monitor.filename(directory, "output")
+    subprocess.run(
         [
             "magick",
             "composite",
             "-gravity",
             "Center",
             LOCK_IMAGE_PATH,
-            "/dev/stdin",
-            image_output,
+            pixel_file,
+            output_file,
         ],
-        stdin=proc_convert.stdout,
-        stdout=subprocess.DEVNULL,
+        check=True,
     )
-    return proc_composite
+    return output_file
 
 
 def merge_images(directory, monitors):
@@ -167,13 +170,8 @@ def perform_lock():
             monitors = get_monitors_dimensions()
 
             # Start blur jobs
-            processes = []
-            for monitor in monitors:
-                processes.append(capture_and_blur(directory, monitor))
-
-            # Wait for jobs
-            for process in processes:
-                process.communicate()
+            for idx, monitor in enumerate(monitors):
+                capture_and_blur(directory, idx, monitor)
 
             # Merge images and display i3lock
             image_path = merge_images(directory, monitors)
