@@ -16,6 +16,12 @@ UNMAP: Final[Mapping[str, str]] = {
     # TODO |, \
 }
 
+# These consistency put the order as "[game] - [song]"
+# Respects flip_title_album
+FLIP_ALBUMS: Final[frozenset[str]] = frozenset({
+    "Super Mario All-Stars Music",
+})
+
 
 def unmap_windows_chars(path: str) -> str | None:
     new_path = path
@@ -97,6 +103,10 @@ class RipDownloader:
                         album, title = parts
                     else:
                         title, album = parts
+
+                    # Check if this is a known-flip album
+                    if title in FLIP_ALBUMS:
+                        album, title = title, album
 
                     if "(" in album:
                         print(f"Parentheses found in album name, is this the right order? {title!r}, {album!r}")
