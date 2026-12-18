@@ -16,6 +16,13 @@ UNMAP: Final[Mapping[str, str]] = {
     # TODO |, \
 }
 
+# When we encounter this album, replace it to a different value
+REMAP_ALBUMS: Final[Mapping[str, str]] = {
+    "DELTARUNE": "Deltarune",
+    "UNDERTALE": "Undertale",
+    "Crypt of the Necrodancer": "Crypt of the NecroDancer",
+}
+
 # These consistency put the order as "[game] - [song]"
 # Respects flip_title_album
 FLIP_ALBUMS: Final[frozenset[str]] = frozenset({
@@ -107,6 +114,9 @@ class RipDownloader:
                     # Check if this is a known-flip album
                     if title in FLIP_ALBUMS:
                         album, title = title, album
+
+                    # Remap albums with known common variations/misspellings
+                    album = REMAP_ALBUMS.get(album, album)
 
                     if "(" in album:
                         print(f"Parentheses found in album name, is this the right order? {title!r}, {album!r}")
