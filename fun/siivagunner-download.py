@@ -66,6 +66,7 @@ class RipDownloader:
             filename, ext = os.path.splitext(path)
 
             if "m4a" in path:
+                # Trying to catch a periodic bug
                 breakpoint()
 
             if self.convert_m4a and ext.casefold() == ".m4a":
