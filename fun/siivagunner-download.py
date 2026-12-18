@@ -5,9 +5,11 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Mapping
 from tempfile import TemporaryDirectory
+from typing import Final
 
-UNMAP = {
+UNMAP: Final[Mapping[str, str]] = {
     "：": ":",
     "＂": '"',
     "？": "?",
@@ -15,7 +17,7 @@ UNMAP = {
 }
 
 
-def unmap_windows_chars(path):
+def unmap_windows_chars(path: str) -> str | None:
     new_path = path
     for part, sub in UNMAP.items():
         new_path = new_path.replace(part, sub)
@@ -39,16 +41,16 @@ class RipDownloader:
     def __exit__(self, exc_type, exc_value, tb):
         self.temp_dir.cleanup()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<{type(self).__name__} writing to '{self.temp_dir.name}' at {hex(id(self))}>"
 
-    def download_audio(self, url):
+    def download_audio(self, url: str) -> None:
         output = os.path.join(self.temp_dir.name, "%(title)s.%(ext)s")
         command = [self.youtube_dl_program, url, "--no-playlist", "-x", "-o", output]
         print(command)
         subprocess.check_output(command, stdin=subprocess.DEVNULL)
 
-    def process_files(self):
+    def process_files(self) -> None:
         paths_to_tag = []
         for path in os.listdir(self.temp_dir.name):
             if os.path.isfile(path):
